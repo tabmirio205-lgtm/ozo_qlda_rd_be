@@ -5,10 +5,11 @@
 // mỗi ngày chỉ chạy 1 lần dù kiểm nhiều lần (dedup sent_reminders vẫn là chốt
 // chặn cuối, nên khởi động lại giữa ngày cũng không gửi trùng).
 
-const { remindersEnabled } = require('../../config/env');
+const { remindersEnabled, productNotifyEnabled } = require('../../config/env');
 const { isLarkConfigured } = require('../lark/larkClient');
 const { runReminders } = require('./reminderService');
 const { sendDailyReport } = require('./reportService');
+const { runProductBaseNotifier } = require('../productBaseNotifier');
 
 const TZ = 'Asia/Ho_Chi_Minh';
 const REMINDER_HOUR = 8;  // nhắc deadline bắt đầu từ 8h
@@ -55,6 +56,14 @@ async function tick() {
         const res = await runReminders();
         console.log(`[reminders] ${dk} ->`, JSON.stringify(res));
       }
+    }
+
+    // 3) Thông báo cập nhật sản phẩm — quét MỖI PHÚT (không theo khung giờ): dòng
+    //    nào vừa tích "Gửi thông báo" trong các Base thì bắn vào nhóm Lark ngay.
+    //    Chống trùng bằng cột "Đã gửi" nên quét lại không gửi lặp.
+    if (productNotifyEnabled) {
+      const pr = await runProductBaseNotifier();
+      if (pr && pr.sent) console.log(`[product-notify] ->`, JSON.stringify(pr));
     }
   } catch (err) {
     console.error('[scheduler] tick lỗi:', err.message);

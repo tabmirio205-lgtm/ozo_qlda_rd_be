@@ -86,4 +86,11 @@ module.exports = {
   larkReportChatId: (process.env.LARK_REPORT_CHAT_ID || '').trim(),
   // URL app cho người dùng truy cập cập nhật công việc.
   appUrl: (process.env.APP_URL || 'https://qlda-rd.feelex.vn').trim(),
+
+  // Thông báo cập nhật sản phẩm: watcher quét các Base trong 1 folder Lark Drive,
+  // dòng tích "Gửi thông báo" -> gửi vào nhóm Lark. Đặt PRODUCT_NOTIFY_ENABLED=false để tắt.
+  productNotifyEnabled: String(process.env.PRODUCT_NOTIFY_ENABLED || 'true').toLowerCase() !== 'false',
+  productNotifyFolderToken: (process.env.PRODUCT_NOTIFY_FOLDER_TOKEN || 'MFR8fyivqlS3R7dyEKnlPCBzgjY').trim(),
+  // Mặc định nhóm "test"; đổi sang nhóm thật qua biến môi trường PRODUCT_NOTIFY_CHAT_ID.
+  productNotifyChatId: (process.env.PRODUCT_NOTIFY_CHAT_ID || 'oc_ea2b1127fd8edc497c47d41d2c893b17').trim(),
 };
