@@ -131,28 +131,12 @@ function fmtDate(ms) {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
 
+// Gọn theo yêu cầu: CHỈ tên sản phẩm + nội dung cập nhật.
 function buildMessage(baseName, det, f) {
-  const lines = [`📢 CẬP NHẬT SẢN PHẨM: ${baseName}`];
-  if (det.date) {
-    const d = fmtDate(f[det.date.field_name]);
-    if (d) lines.push(`🗓️ Ngày: ${d}`);
-  }
-  if (det.dept) {
-    const t = fieldText(f[det.dept.field_name]);
-    if (t) lines.push(`🏷️ Bộ phận: ${t}`);
-  }
-  if (det.version) {
-    const t = fieldText(f[det.version.field_name]);
-    if (t) lines.push(`📌 Version: ${t}`);
-  }
+  const lines = [`📢 Cập nhật sản phẩm: ${baseName}`];
   if (det.content) {
-    const t = fieldText(f[det.content.field_name]);
-    if (t) lines.push(`📝 Nội dung: ${t}`);
-  }
-  if (det.img) {
-    const v = f[det.img.field_name];
-    const n = Array.isArray(v) ? v.length : 0;
-    if (n) lines.push(`🖼️ ${n} ảnh đính kèm`);
+    const t = fieldText(f[det.content.field_name]).trim();
+    if (t) lines.push(t);
   }
   return lines.join('\n');
 }
