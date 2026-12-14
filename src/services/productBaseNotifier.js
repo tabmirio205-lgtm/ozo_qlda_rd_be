@@ -131,13 +131,11 @@ function fmtDate(ms) {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
 
-// Gọn theo yêu cầu: CHỈ tên sản phẩm + nội dung cập nhật.
+// Gọn + lịch sự: tên sản phẩm, rồi nhãn "Nội dung cập nhật:".
 function buildMessage(baseName, det, f) {
-  const lines = [`📢 Cập nhật sản phẩm: ${baseName}`];
-  if (det.content) {
-    const t = fieldText(f[det.content.field_name]).trim();
-    if (t) lines.push(t);
-  }
+  const content = det.content ? fieldText(f[det.content.field_name]).trim() : '';
+  const lines = [`📢 Cập nhật sản phẩm: ${baseName}`, ''];
+  lines.push(`📝 Nội dung cập nhật: ${content || '(chưa có nội dung)'}`);
   return lines.join('\n');
 }
 
