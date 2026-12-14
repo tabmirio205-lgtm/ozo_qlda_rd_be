@@ -5,13 +5,48 @@
 //
 // Kiểu field Bitable: 1=text, 2=number, 3=single-select, 4=multi-select,
 // 5=datetime, 7=checkbox, 17=attachment, 11/23=user, ...
+const crypto = require('node:crypto');
 const { getTenantAccessToken, sendText, isLarkConfigured } = require('./lark/larkClient');
 const {
   larkDomain,
   productNotifyEnabled,
   productNotifyFolderToken,
   productNotifyChatId,
+  productNotifyWebhook,
+  productNotifyWebhookSecret,
 } = require('../config/env');
+
+// Chữ ký cho Custom Bot webhook (nếu bật "ký / signature"): HMAC-SHA256 với key =
+// `${timestamp}\n${secret}`, dữ liệu rỗng, rồi base64.
+function webhookSign(secret, timestamp) {
+  const key = `${timestamp}\n${secret}`;
+  return crypto.createHmac('sha256', key).update(Buffer.alloc(0)).digest('base64');
+}
+
+async function sendViaWebhook(text) {
+  const body = { msg_type: 'text', content: { text } };
+  if (productNotifyWebhookSecret) {
+    const ts = Math.floor(Date.now() / 1000).toString();
+    body.timestamp = ts;
+    body.sign = webhookSign(productNotifyWebhookSecret, ts);
+  }
+  const res = await fetch(productNotifyWebhook, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify(body),
+  });
+  const d = await res.json().catch(() => ({}));
+  const ok = d.code === 0 || d.StatusCode === 0;
+  if (!ok) console.error('[product-notify] webhook lỗi:', JSON.stringify(d).slice(0, 200));
+  return { code: ok ? 0 : (d.code ?? d.StatusCode ?? -1), msg: d.msg || d.StatusMessage || '' };
+}
+
+// Gửi tin: ưu tiên Custom Bot webhook (vượt hạn chế nhóm), nếu không có thì gửi
+// bằng bot app theo chat_id.
+async function sendToTarget(chatId, text) {
+  if (productNotifyWebhook) return sendViaWebhook(text);
+  return sendText(chatId, text);
+}
 
 const DOMAIN = (larkDomain || 'https://open.larksuite.com').replace(/\/+$/, '');
 const norm = (s) => String(s || '').toLowerCase().trim();
@@ -171,7 +206,7 @@ async function processBase(token, base, chatId, { dryRun = false } = {}) {
 
     for (const rec of toSend) {
       const text = buildMessage(base.name, det, rec.fields || {});
-      const r = await sendText(chatId, text);
+      const r = await sendToTarget(chatId, text);
       if (r && r.code === 0) {
         await updateRecord(token, base.token, tb.table_id, rec.record_id, {
           [det.sent.field_name]: true,
@@ -187,7 +222,12 @@ async function processBase(token, base, chatId, { dryRun = false } = {}) {
 
 // Quét toàn bộ folder. dryRun=true -> chỉ đếm, không gửi/không sửa Base.
 async function runProductBaseNotifier({ dryRun = false } = {}) {
-  if (!productNotifyEnabled || !isLarkConfigured || !productNotifyFolderToken || !productNotifyChatId) {
+  if (
+    !productNotifyEnabled ||
+    !isLarkConfigured ||
+    !productNotifyFolderToken ||
+    (!productNotifyChatId && !productNotifyWebhook)
+  ) {
     return { ok: false, reason: 'disabled' };
   }
   const token = await getTenantAccessToken();

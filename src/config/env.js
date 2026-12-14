@@ -93,4 +93,9 @@ module.exports = {
   productNotifyFolderToken: (process.env.PRODUCT_NOTIFY_FOLDER_TOKEN || 'MFR8fyivqlS3R7dyEKnlPCBzgjY').trim(),
   // Mặc định nhóm "test"; đổi sang nhóm thật qua biến môi trường PRODUCT_NOTIFY_CHAT_ID.
   productNotifyChatId: (process.env.PRODUCT_NOTIFY_CHAT_ID || 'oc_ea2b1127fd8edc497c47d41d2c893b17').trim(),
+  // Nếu nhóm hạn chế gửi (chỉ người được chọn): dùng URL "Custom Bot" webhook của
+  // nhóm. Có URL này thì watcher gửi qua webhook (bỏ qua chat_id). Kèm secret nếu
+  // bot bật ký (signature) — để trống nếu không bật.
+  productNotifyWebhook: (process.env.PRODUCT_NOTIFY_WEBHOOK || '').trim(),
+  productNotifyWebhookSecret: (process.env.PRODUCT_NOTIFY_WEBHOOK_SECRET || '').trim(),
 };
