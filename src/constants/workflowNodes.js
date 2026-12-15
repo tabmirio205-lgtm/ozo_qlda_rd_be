@@ -1,6 +1,6 @@
 const WORKFLOW_NODES = [
   { code: 'A1', stage: 'A. Ý tưởng & Duyệt', name: 'Phê duyệt triển khai dự án', dept: 'RD', defaultDuration: 15, defaultAfter: [] },
-  { code: 'B0', stage: 'B. Nghiên cứu bào chế', name: 'Order nguyên liệu nghiên cứu', dept: 'PP', defaultDuration: 3, defaultAfter: ['A1'] },
+  { code: 'B0', stage: 'B. Nghiên cứu bào chế', name: 'Order nguyên liệu nghiên cứu', dept: 'RD', defaultDuration: 3, defaultAfter: ['A1'] },
   { code: 'B1', stage: 'B. Nghiên cứu bào chế', name: 'Chuẩn bị nguyên liệu nghiên cứu', dept: 'PP', defaultDuration: 15, defaultAfter: ['B0'] },
   { code: 'B2', stage: 'B. Nghiên cứu bào chế', name: 'Nghiên cứu bào chế', dept: 'RD', defaultDuration: 15, defaultAfter: ['B1'] },
   { code: 'B3', stage: 'B. Nghiên cứu bào chế', name: 'Đánh giá cảm quan', dept: 'RD', defaultDuration: 3, defaultAfter: ['B2'] },
